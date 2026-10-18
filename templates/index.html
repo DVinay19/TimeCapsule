@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimeCapsule | Personal Memory Vault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <span class="brand-icon">◷</span>
+            <span>time<span class="brand-light">capsule</span></span>
+        </a>
+
+        <div class="side-label">WORKSPACE</div>
+        <a class="nav-link active" href="#overview"><span>▦</span> Overview</a>
+        <a class="nav-link" href="#create"><span>✉</span> Create capsule</a>
+        <a class="nav-link" href="#library"><span>▤</span> My capsules</a>
+
+        <div class="sidebar-bottom">
+            <div class="side-label">YOUR SPACE</div>
+            <div class="sidebar-note">
+                <span class="note-icon">✦</span>
+                <p>Today's moments become tomorrow's memories.</p>
+            </div>
+            <div class="profile">
+                <div class="avatar">TC</div>
+                <div>
+                    <strong>Personal space</strong>
+                    <small>Private collection</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Workspace / Overview</div>
+                <div class="top-title">Your personal memory vault</div>
+            </div>
+            <div class="top-right">
+                <span class="local-badge">
+                    <span class="live-dot"></span> Local storage
+                </span>
+                <a class="top-create" href="#create">+ New capsule</a>
+            </div>
+        </header>
+
+        <div class="page-content" id="overview">
+
+            <section class="welcome">
+                <div>
+                    <div class="eyebrow">A MOMENT FOR TOMORROW</div>
+                    <h1>Dear future me<span>.</span></h1>
+                    <p>Save a thought today. Let your future self discover it at the right time.</p>
+                </div>
+                <div class="welcome-art" aria-hidden="true">
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+                    <div class="envelope-art">✉</div>
+                    <span class="spark spark-one">✦</span>
+                    <span class="spark spark-two">✧</span>
+                </div>
+            </section>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="notice {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            {% set unlocked_count = capsules | selectattr('unlocked') | list | length %}
+            {% set locked_count = capsules | rejectattr('unlocked') | list | length %}
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Total capsules</span>
+                        <span class="stat-icon purple">▤</span>
+                    </div>
+                    <div class="stat-number">{{ capsules | length }}</div>
+                    <div class="stat-caption">Your collected memories</div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Waiting to unlock</span>
+                        <span class="stat-icon amber">◷</span>
+                    </div>
+                    <div class="stat-number">{{ locked_count }}</div>
+                    <div class="stat-caption">Future discoveries</div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Ready to open</span>
+                        <span class="stat-icon green">✓</span>
+                    </div>
+                    <div class="stat-number">{{ unlocked_count }}</div>
+                    <div class="stat-caption">Messages available</div>
+                </article>
+            </section>
+
+            <section class="workspace-grid">
+
+                <section class="panel create-panel" id="create">
+                    <div class="panel-heading">
+                        <div class="heading-icon">✎</div>
+                        <div>
+                            <h2>Create a time capsule</h2>
+                            <p>Write something worth remembering.</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('index') }}">
+                        <div class="field">
+                            <label for="title">Capsule title <span>*</span></label>
+                            <input id="title" name="title" type="text"
+                                   maxlength="100" required
+                                   placeholder="e.g. A letter to my future self">
+                        </div>
+
+                        <div class="field">
+                            <label for="message">Your message <span>*</span></label>
+                            <textarea id="message" name="message" rows="5"
+                                      maxlength="10000" required
+                                      placeholder="Write about your dreams, goals, memories, or a message for your future self..."></textarea>
+                            <div class="field-hint">Your message becomes visible when its unlock date arrives.</div>
+                        </div>
+
+                        <div class="field">
+                            <label for="unlock_date">Unlock date <span>*</span></label>
+                            <input id="unlock_date" name="unlock_date" type="date"
+                                   min="{{ today }}" value="{{ today }}" required>
+                            <div class="field-hint">Choose today to make the capsule immediately available.</div>
+                        </div>
+
+                        <div class="form-divider"></div>
+
+                        <div class="reminder-heading">
+                            <span>♧</span>
+                            <div>
+                                <h3>Notification reminders</h3>
+                                <p>Enter at least one contact method.</p>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="email">Reminder email</label>
+                            <input id="email" name="email" type="email"
+                                   maxlength="254" placeholder="you@example.com">
+                        </div>
+
+                        <div class="field">
+                            <label for="phone">Reminder phone number (SMS)</label>
+                            <input id="phone" name="phone" type="tel"
+                                   maxlength="20" placeholder="+91XXXXXXXXXX">
+                        </div>
+
+                        <button class="submit-button" type="submit">
+                            <span>Seal my capsule</span>
+                            <span>↗</span>
+                        </button>
+
+                        <div class="secure-note">
+                            ▣ &nbsp;Saved to your local application database
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel library-panel" id="library">
+                    <div class="library-heading">
+                        <div class="panel-heading">
+                            <div class="heading-icon">▤</div>
+                            <div>
+                                <h2>Your capsule library</h2>
+                                <p>Every message has its moment.</p>
+                            </div>
+                        </div>
+                        <span class="count-badge">{{ capsules | length }}</span>
+                    </div>
+
+                    {% if capsules %}
+                        <div class="capsule-list">
+                            {% for capsule in capsules %}
+                                <article class="capsule-card">
+
+                                    <div class="capsule-card-top">
+                                        <span class="status {{ 'open' if capsule.unlocked else 'locked' }}">
+                                            <span class="status-dot"></span>
+                                            {{ 'UNLOCKED' if capsule.unlocked else 'SEALED' }}
+                                        </span>
+                                        <span class="capsule-date">{{ capsule.unlock_date }}</span>
+                                    </div>
+
+                                    <h3>{{ capsule.title }}</h3>
+
+                                    {% if capsule.unlocked %}
+                                        <div class="message-content">{{ capsule.message }}</div>
+                                    {% else %}
+                                        <div class="locked-preview">
+                                            <span class="lock-symbol">🔒</span>
+                                            <div>
+                                                <strong>Your message is waiting</strong>
+                                                <p>This capsule has not reached its unlock date.</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="countdown">
+                                            ◷
+                                            {% if capsule.days_left == 0 %}
+                                                Unlocks today
+                                            {% else %}
+                                                {{ capsule.days_left }} day(s) remaining
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="capsule-footer">
+                                        <span>Created {{ capsule.created_at[:10] }}</span>
+                                        <span>Capsule #{{ capsule.id }}</span>
+
+                                        <form method="POST"
+                                              action="{{ url_for('delete_capsule', capsule_id=capsule.id) }}"
+                                              onsubmit="return confirm('Permanently delete this capsule? This cannot be undone.');">
+                                            <button type="submit" class="delete-button">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-illustration">✉</div>
+                            <h3>Your story starts here.</h3>
+                            <p>You haven't sealed any capsules yet. Create your first capsule and give it a future date.</p>
+                            <a href="#create" class="empty-button">Create your first capsule →</a>
+                        </div>
+                    {% endif %}
+                </section>
+
+            </section>
+
+            <footer class="footer">
+                <span>TimeCapsule © 2026</span>
+                <span>Made for the person you're becoming. ✦</span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

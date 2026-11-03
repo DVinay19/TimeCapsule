@@ -1,4 +1,4 @@
-# TimeCapsule — Messages to Your Future Self
+ # TimeCapsule — Messages to Your Future Self
 
 TimeCapsule is a Python web application that lets users write personal messages, preserve meaningful memories, and schedule when those messages become available to read.
 

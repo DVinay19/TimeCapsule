@@ -1,4 +1,4 @@
- # TimeCapsule — Messages to Your Future Self
+  # TimeCapsule — Messages to Your Future Self
 
 <p align="center">
   <strong>Some memories deserve to be opened in the future.</strong>
